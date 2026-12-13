@@ -8,8 +8,7 @@ une éventuelle **escalade**, puis ordonne la file de tickets. Chaque décision 
 ## Fonctionnalités
 
 - **Chaînage avant** (`engine.py`) : applique les règles par strates jusqu'au point fixe et calcule la décision d'un ticket.
-- **Chaînage arrière** (`backward.py`) : prouve un but (ex. « pourquoi Priority = Critical ? ») et renvoie la chaîne de preuve.
-- **Explications** (`explain.py`) : rendu lisible des règles déclenchées et des preuves.
+- **Explications** (`explain.py`) : rendu lisible des règles déclenchées et trace d'un fait déduit (ex. « pourquoi Priority = Critical ? »).
 - **File de tickets** (`system.py`) : ordonnancement et réévaluation avant/après lors d'un changement de statut.
 - **Interface Streamlit** (`app.py`) pour simuler l'arrivée de tickets.
 
@@ -41,7 +40,6 @@ ticketkrr/
   model.py          Faits, domaines, Ticket
   rules.py          Les règles R1–R10
   engine.py         Chaînage avant
-  backward.py       Chaînage arrière / preuves
   explain.py        Format d'explication
   system.py         File de tickets, tri, réévaluation
 tests/
