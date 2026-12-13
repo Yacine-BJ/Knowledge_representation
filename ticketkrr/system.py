@@ -1,10 +1,10 @@
-"""File de tickets : ordonnancement (R10) et réévaluation."""
+"""File de tickets : tri R10 (en Python) et réévaluation."""
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .backward import Proof, prove
 from .engine import Decision, infer
+from .explain import Proof, trace
 from .model import DOMAINS, ROLE_RANK, Fact, Ticket
 
 _CRITERIA = ("VIP", "urgence", "impact", "rôle", "ancienneté")
@@ -65,7 +65,7 @@ class TicketSystem:
         return Change(before, after)
 
     def why(self, tid: str, pred: str, value=True) -> Proof | None:
-        return prove(self.tickets[tid], pred, value)
+        return trace(self.decisions[tid], pred, value)
 
     # --- R10 : ordonnancement ---------------------------------------------
     def queue(self) -> list[Decision]:

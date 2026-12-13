@@ -1,4 +1,4 @@
-"""Chaînage avant : calcule la décision d'un ticket (section 5)."""
+"""Chaînage avant (règles) + calcul Python du maximum et des valeurs par défaut."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -9,7 +9,7 @@ from .rules import RULES, Rule
 
 @dataclass
 class Derivation:
-    rule: str                      # id de règle, ou "défaut"
+    rule: str                      # id de règle, "max" (maximum des planchers) ou "défaut"
     premises: tuple[Fact, ...]
 
 
@@ -68,8 +68,7 @@ def _resolve(wm: dict, tid: str) -> None:
         if floors:
             top = max(f.value for f in floors)
             winners = tuple(f for f in floors if f.value == top)
-            wm[Fact(pred, tid, final(top))] = Derivation(
-                "+".join(sorted(wm[w].rule for w in winners)), winners)
+            wm[Fact(pred, tid, final(top))] = Derivation("max", winners)
         else:
             wm[Fact(pred, tid, default)] = Derivation("défaut", ())
 
@@ -93,10 +92,9 @@ def infer(ticket: Ticket) -> Decision:
                 if premises is None:
                     continue
                 done.add(rule.id)
-                concl = tuple(Fact(p, tid, v) for p, v in rule.concl)
-                for fact in concl:
-                    wm[fact] = Derivation(rule.id, premises)
-                fired.append(Firing(rule, premises, concl))
+                fact = Fact(rule.concl[0], tid, rule.concl[1])
+                wm[fact] = Derivation(rule.id, premises)
+                fired.append(Firing(rule, premises, (fact,)))
                 changed = True
             if changed:
                 _resolve(wm, tid)

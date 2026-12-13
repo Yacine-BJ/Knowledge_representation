@@ -1,8 +1,10 @@
 """Format d'explication d'une décision (section 6)."""
 from __future__ import annotations
 
+from dataclasses import dataclass, field
+
 from .engine import Decision, Firing
-from .model import Fact, Priority, show
+from .model import Fact, Level, Priority, show
 from .rules import R10_DESCRIPTION
 
 
@@ -50,3 +52,35 @@ def format_queue(decisions: list[Decision]) -> str:
     rows = [f"{i}. {d.ticket.id}  {d.priority.name:<8} {d.level.name}"
             + ("  VIP" if d.vip else "") for i, d in enumerate(decisions, 1)]
     return "\n".join(rows + ["", R10_DESCRIPTION])
+
+
+@dataclass
+class Proof:
+    """Trace d'un fait : la règle qui l'a produit et les faits qui l'ont permis."""
+    goal: Fact
+    rule: str | None = None            # None = fait de base
+    children: list["Proof"] = field(default_factory=list)
+
+    def render(self, indent: int = 0) -> str:
+        how = "fait de base" if self.rule is None else f"par {self.rule}"
+        lines = [f"{'  ' * indent}{self.goal}  [{how}]"]
+        lines += [c.render(indent + 1) for c in self.children]
+        return "\n".join(lines)
+
+
+def trace(d: Decision, pred: str, value=True) -> Proof | None:
+    """Explique un fait déduit en remontant les règles mémorisées (pas de chaînage arrière)."""
+    if pred == "Priority" and isinstance(value, str):
+        value = Priority[value]
+    if pred == "AssignedTo" and isinstance(value, str):
+        value = Level[value]
+    return _trace(d, Fact(pred, d.ticket.id, value))
+
+
+def _trace(d: Decision, fact: Fact) -> Proof | None:
+    if fact not in d.facts:
+        return None
+    deriv = d.facts[fact]
+    if deriv is None:
+        return Proof(fact)
+    return Proof(fact, deriv.rule, [_trace(d, p) for p in deriv.premises])

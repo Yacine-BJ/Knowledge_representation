@@ -104,7 +104,7 @@ with right:
     for v in decision.violations:
         st.error(v)
 
-    st.markdown("**Pourquoi… ? (chaînage arrière)**")
+    st.markdown("**Pourquoi… ? (trace des règles)**")
     goal = st.selectbox("But à prouver", ["Priority = Critical", "Priority = High",
                                           "AssignedTo = L3", "Escalated"], key="goal")
     pred, _, val = goal.partition(" = ")
